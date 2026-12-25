@@ -47,8 +47,8 @@ public:
         data[id] = v;
     }
 
-    size_t size() const { return data.size(); }   // ye gayab tha
-};                                                // ye bhi
+    size_t size() const { return data.size(); }   
+};                                                
 
 int main() {
     cout << cosine({1, 2}, {2, 4}) << endl;
