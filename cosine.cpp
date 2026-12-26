@@ -42,6 +42,8 @@ double dot(const vector<double> &a, const vector<double> &b)
     return sum;
 }
 
+enum class Metric { Euclidean, Cosine, Dot };
+
 class VectorStore
 {
 private:
@@ -63,37 +65,43 @@ public:
     size_t size() const { return data.size(); }
 
     // ---------- search YAHAN ----------
-    vector<pair<double, int>> search(const vector<double> &query, size_t k) const
-    {
+   vector<pair<double, int>> search(const vector<double>& query, size_t k,
+                                 Metric m = Metric::Euclidean) const {
+    
         vector<pair<double, int>> results;
         for (const auto &item : data)
         {
-            double d = euclidean(query, item.second);
-            results.push_back({d, item.first});
+            double d;
+            if (m == Metric::Euclidean)   d = euclidean(query, item.second);
+            else if (m == Metric::Cosine) d = cosine(query, item.second);
+            else                          d = dot(query, item.second);
+                 results.push_back({d, item.first});
         }
-        sort(results.begin(), results.end());
-        if (results.size() > k)
-            results.resize(k);
+        if (m == Metric::Euclidean)
+            sort(results.begin(), results.end());     
+        else
+            sort(results.rbegin(), results.rend());   
+        if (results.size() > k) results.resize(k);
         return results;
     }
 };
 
 int main()
 {
-    cout << cosine({1, 2}, {2, 4}) << endl;
-    cout << euclidean({1, 2}, {2, 4}) << endl;
-    cout << dot({1, 3}, {4, 2}) << endl;
-
-    VectorStore store(2);
-    store.insert(1, {9, 1});
-    store.insert(2, {2, 8});
-    cout << store.size() << endl; // 2 aana chahiye
     VectorStore s2(2);
     s2.insert(1, {1, 2});
     s2.insert(2, {5, 5});
     s2.insert(3, {3, 1});
-    for (const auto &r : s2.search({1, 1}, 2))
-    {
+
+    cout << "Euclidean:" << endl;
+    for (const auto& r : s2.search({1, 1}, 2))
         cout << "ID " << r.second << " distance " << r.first << endl;
-    }
-}
+
+    cout << "Cosine:" << endl;
+    for (const auto& r : s2.search({1, 1}, 2, Metric::Cosine))
+        cout << "ID " << r.second << " score " << r.first << endl;
+
+    cout << "Dot:" << endl;
+    for (const auto& r : s2.search({1, 1}, 2, Metric::Dot))
+        cout << "ID " << r.second << " score " << r.first << endl;
+} 
