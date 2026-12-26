@@ -30,7 +30,18 @@ double euclidean(const vector<double> &a, const vector<double> &b)
     }
     return sqrt(sum);
 }
-
+int nearest(const vector<double>& p, const vector<vector<double>>& centres) {
+    int best = 0;                                // abhi tak ka winner
+    double bestDist = euclidean(p, centres[0]);
+    for (size_t i = 1; i < centres.size(); i++) {
+        double d = euclidean(p, centres[i]);   
+if (d < bestDist) {                   
+    bestDist = d;                      //    naya record
+    best = i;                          //    naya winner
+}
+    }
+    return best;
+}
 // ---------- dot function yahan ----------
 double dot(const vector<double> &a, const vector<double> &b)
 {
@@ -104,4 +115,6 @@ int main()
     cout << "Dot:" << endl;
     for (const auto& r : s2.search({1, 1}, 2, Metric::Dot))
         cout << "ID " << r.second << " score " << r.first << endl;
+
+        cout << nearest({7, 9}, {{1, 1}, {8, 8}}) << endl;
 } 
