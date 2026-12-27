@@ -77,6 +77,7 @@ vector<vector<double>> kmeans(const vector<vector<double>>& points,
     }
     return centres;
 }
+// ---------- buildLists function ----------
 vector<vector<int>> buildLists(const vector<vector<double>>& points,
                                const vector<vector<double>>& centres) {
     vector<vector<int>> lists(centres.size());   // har centre ki khali list
@@ -85,6 +86,32 @@ vector<vector<int>> buildLists(const vector<vector<double>>& points,
         lists[g].push_back(i);                 
     }
     return lists;
+}
+
+vector<pair<double, int>> ivfSearch(const vector<vector<double>>& points,
+        const vector<vector<double>>& centres,
+        const vector<vector<int>>& lists,
+        const vector<double>& query, size_t k, size_t nprobe) {
+
+    // step 1: centres ko paas se door lagao
+    vector<pair<double, int>> order;
+    for (size_t c = 0; c < centres.size(); c++)
+        order.push_back({euclidean(query, centres[c]), c});
+    sort(order.begin(), order.end());
+
+    // step 2: sirf paas wali lists check karo
+    vector<pair<double, int>> results;
+    for (size_t j = 0; j < nprobe && j < order.size(); j++) {
+        for (int i : lists[order[j].second]) {
+            double d = euclidean(query, points[i]);
+            results.push_back({d, i});
+        }
+    }
+
+    // step 3: top K
+    sort(results.begin(), results.end());
+    if (results.size() > k) results.resize(k);
+    return results;
 }
 // ---------- dot function ----------
 double dot(const vector<double> &a, const vector<double> &b)
@@ -167,4 +194,8 @@ int main()
          cout << "centre " << c[0] << endl;
          auto lists = buildLists({{1}, {2}, {10}, {11}}, {{1.5}, {10.5}});
         for (int i : lists[1]) cout << i << " ";
+        cout << endl;
+        for (const auto& r : ivfSearch({{1}, {2}, {10}, {11}}, {{1.5}, {10.5}},
+                               lists, {9}, 1, 1))
+        cout << "index " << r.second << " distance " << r.first << endl;
 } 
