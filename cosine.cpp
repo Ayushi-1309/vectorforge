@@ -42,7 +42,20 @@ if (d < bestDist) {
     }
     return best;
 }
-// ---------- dot function yahan ----------
+
+vector<double> average(const vector<vector<double>>& points) {
+    vector<double> centre(points[0].size(), 0.0);   // initally 0
+    for (const auto& p : points) {                  // for each point
+        for (size_t i = 0; i < centre.size(); i++) {
+           centre[i] += p[i];
+        }
+    }
+    for (size_t i = 0; i < centre.size(); i++) {
+        centre[i] /= points.size();
+    }
+    return centre;
+}
+// ---------- dot function ----------
 double dot(const vector<double> &a, const vector<double> &b)
 {
     double sum = 0;
@@ -117,4 +130,6 @@ int main()
         cout << "ID " << r.second << " score " << r.first << endl;
 
         cout << nearest({7, 9}, {{1, 1}, {8, 8}}) << endl;
+        vector<double> c = average({{0, 0}, {2, 2}, {4, 10}});
+        cout << c[0] << " " << c[1] << endl;
 } 
