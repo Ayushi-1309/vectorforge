@@ -42,7 +42,7 @@ if (d < bestDist) {
     }
     return best;
 }
-
+// ---------- average function ----------
 vector<double> average(const vector<vector<double>>& points) {
     vector<double> centre(points[0].size(), 0.0);   // initally 0
     for (const auto& p : points) {                  // for each point
@@ -54,6 +54,27 @@ vector<double> average(const vector<vector<double>>& points) {
         centre[i] /= points.size();
     }
     return centre;
+}
+
+vector<vector<double>> kmeans(const vector<vector<double>>& points,
+                              size_t k, int rounds) {
+    // shuru me pehle k points hi centres hain
+    vector<vector<double>> centres(points.begin(), points.begin() + k);
+
+    for (int r = 0; r < rounds; r++) {
+        vector<vector<vector<double>>> groups(k);   // k empty groups
+
+        for (const auto& p : points) {
+            int g  = nearest(p, centres);//index of nearest centres
+            groups[g].push_back(p);
+        }
+
+        for (size_t c = 0; c < k; c++) {
+            if (!groups[c].empty())                 
+                centres[c] = average(groups[c]);
+        }
+    }
+    return centres;
 }
 // ---------- dot function ----------
 double dot(const vector<double> &a, const vector<double> &b)
@@ -132,4 +153,6 @@ int main()
         cout << nearest({7, 9}, {{1, 1}, {8, 8}}) << endl;
         vector<double> c = average({{0, 0}, {2, 2}, {4, 10}});
         cout << c[0] << " " << c[1] << endl;
+        for (const auto& c : kmeans({{1}, {2}, {10}, {11}}, 2, 5))
+         cout << "centre " << c[0] << endl;
 } 
