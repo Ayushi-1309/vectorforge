@@ -56,6 +56,7 @@ vector<double> average(const vector<vector<double>>& points) {
     return centre;
 }
 
+// ---------- kmeans function ----------
 vector<vector<double>> kmeans(const vector<vector<double>>& points,
                               size_t k, int rounds) {
     // shuru me pehle k points hi centres hain
@@ -75,6 +76,15 @@ vector<vector<double>> kmeans(const vector<vector<double>>& points,
         }
     }
     return centres;
+}
+vector<vector<int>> buildLists(const vector<vector<double>>& points,
+                               const vector<vector<double>>& centres) {
+    vector<vector<int>> lists(centres.size());   // har centre ki khali list
+    for (size_t i = 0; i < points.size(); i++) {
+        int g = nearest(points[i], centres);   
+        lists[g].push_back(i);                 
+    }
+    return lists;
 }
 // ---------- dot function ----------
 double dot(const vector<double> &a, const vector<double> &b)
@@ -109,7 +119,7 @@ public:
 
     size_t size() const { return data.size(); }
 
-    // ---------- search YAHAN ----------
+    // ---------- search ----------
    vector<pair<double, int>> search(const vector<double>& query, size_t k,
                                  Metric m = Metric::Euclidean) const {
     
@@ -155,4 +165,6 @@ int main()
         cout << c[0] << " " << c[1] << endl;
         for (const auto& c : kmeans({{1}, {2}, {10}, {11}}, 2, 5))
          cout << "centre " << c[0] << endl;
+         auto lists = buildLists({{1}, {2}, {10}, {11}}, {{1.5}, {10.5}});
+        for (int i : lists[1]) cout << i << " ";
 } 
