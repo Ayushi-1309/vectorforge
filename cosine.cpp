@@ -131,6 +131,9 @@ class VectorStore
 private:
     size_t dim;
     unordered_map<int, vector<double>> data;
+        vector<int> ids;
+    vector<vector<double>> points, centres;
+    vector<vector<int>> lists;
 
 public:
     VectorStore(size_t d) : dim(d) {}
@@ -142,6 +145,7 @@ public:
         if (data.count(id))
             throw invalid_argument("ye id pehle se hai");
         data[id] = v;
+                centres.clear();
     }
 
     size_t size() const { return data.size(); }
@@ -164,6 +168,28 @@ public:
         else
             sort(results.rbegin(), results.rend());   
         if (results.size() > k) results.resize(k);
+        return results;
+    }
+
+    void buildIndex(size_t nlist, int rounds) {
+        if (nlist == 0 || nlist > data.size()) throw invalid_argument("nlist galat hai");
+        ids.clear();
+        points.clear();
+        for (const auto& item : data) ids.push_back(item.first);
+        sort(ids.begin(), ids.end());       // har run me same order
+        for (int id : ids) points.push_back(data[id]);
+
+        centres =  kmeans(points, nlist, rounds); 
+        lists =  buildLists(points, centres);  
+    }
+
+    vector<pair<double, int>> searchIVF(const vector<double>& query,
+                                        size_t k, size_t nprobe) const {
+        if (centres.empty()) throw invalid_argument("pehle buildIndex chalao");
+        if (query.size() != dim) throw invalid_argument("query dimension galat hai");
+        auto results = ivfSearch(points, centres, lists, query, k, nprobe);
+        for (auto& r : results)
+            r.second = ids[r.second];
         return results;
     }
 };
@@ -198,4 +224,12 @@ int main()
         for (const auto& r : ivfSearch({{1}, {2}, {10}, {11}}, {{1.5}, {10.5}},
                                lists, {9}, 1, 1))
         cout << "index " << r.second << " distance " << r.first << endl;
+            VectorStore s3(1);
+    s3.insert(101, {1});
+    s3.insert(102, {2});
+    s3.insert(103, {10});
+    s3.insert(104, {11});
+    s3.buildIndex(2, 5);
+    for (const auto& r : s3.searchIVF({9}, 1, 1))
+        cout << "ID " << r.second << " distance " << r.first << endl;
 } 
