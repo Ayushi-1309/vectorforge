@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <stdexcept>
 #include <algorithm>
+#include <random>
 using namespace std;
 
 double cosine(const vector<double> &a, const vector<double> &b)
@@ -193,6 +194,14 @@ public:
         return results;
     }
 };
+double recall(const vector<pair<double, int>>& exact,
+              const vector<pair<double, int>>& approx) {
+    int count = 0;
+    for (const auto& e : exact)
+        for (const auto& a : approx)
+            if (e.second == a.second) count++;
+    return (double)count / exact.size();
+}
 
 int main()
 {
@@ -232,4 +241,25 @@ int main()
     s3.buildIndex(2, 5);
     for (const auto& r : s3.searchIVF({9}, 1, 1))
         cout << "ID " << r.second << " distance " << r.first << endl;
+    mt19937 gen(42);                               // 42: har run me same numbers
+    uniform_real_distribution<double> dist(0, 100);
+    auto randomVec = [&]() {                       // 8 random numbers ka vector
+        vector<double> v(8);
+        for (double& x : v) x = dist(gen);
+        return v;
+    };
+
+    VectorStore big(8);
+    for (int i = 0; i < 1000; i++) big.insert(i, randomVec());
+    big.buildIndex(20, 10);                        // 20 lists, 10 rounds
+
+    vector<vector<double>> queries;
+    for (int i = 0; i < 100; i++) queries.push_back(randomVec());
+
+    for (size_t nprobe : {1, 5, 20}) {
+        double total = 0;
+        for (const auto& q : queries)
+            total += recall(big.search(q, 5), big.searchIVF(q, 5, nprobe));
+        cout << "nprobe " << nprobe << " recall " << total / queries.size() << endl;
+    } 
 } 
