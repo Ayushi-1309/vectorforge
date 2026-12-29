@@ -5,32 +5,10 @@
 #include <stdexcept>
 #include <algorithm>
 #include <random>
+#include "metrics.h"
 using namespace std;
 
-double cosine(const vector<double> &a, const vector<double> &b)
-{
-    double dot = 0, na = 0, nb = 0;
-    for (size_t i = 0; i < a.size(); i++)
-    {
-        dot += a[i] * b[i];
-        na += a[i] * a[i];
-        nb += b[i] * b[i];
-    }
-    if (na == 0 || nb == 0)
-        return 0;
-    return dot / (sqrt(na) * sqrt(nb));
-}
 
-double euclidean(const vector<double> &a, const vector<double> &b)
-{
-    double sum = 0;
-    for (size_t i = 0; i < a.size(); i++)
-    {
-        double diff = a[i] - b[i];
-        sum += diff * diff;
-    }
-    return sqrt(sum);
-}
 int nearest(const vector<double>& p, const vector<vector<double>>& centres) {
     int best = 0;                                // abhi tak ka winner
     double bestDist = euclidean(p, centres[0]);
@@ -115,15 +93,6 @@ vector<pair<double, int>> ivfSearch(const vector<vector<double>>& points,
     return results;
 }
 // ---------- dot function ----------
-double dot(const vector<double> &a, const vector<double> &b)
-{
-    double sum = 0;
-    for (size_t i = 0; i < a.size(); i++)
-    {
-        sum += a[i] * b[i];
-    }
-    return sum;
-}
 
 enum class Metric { Euclidean, Cosine, Dot };
 
