@@ -5,6 +5,8 @@
 #include <algorithm>
 #include "metrics.h"
 #include "ivf.h"
+#include <fstream>
+#include <string>
 
 using std::vector;
 using std::pair;
@@ -21,6 +23,8 @@ private:
     vector<int> ids;
     vector<vector<double>> points, centres;
     vector<vector<int>> lists;
+    static void put(std::ofstream& out, size_t x) { out.write((const char*)&x, sizeof x); }
+    static size_t get(std::ifstream& in) { size_t x = 0; in.read((char*)&x, sizeof x); return x; }
 
 public:
     VectorStore(size_t d) : dim(d) {}
@@ -71,5 +75,41 @@ public:
         auto results = ivfSearch(points, centres, lists, query, k, nprobe);
         for (auto& r : results) r.second = ids[r.second];
         return results;
+    }
+        void save(const std::string& path) const {
+        if (centres.empty()) throw invalid_argument("pehle buildIndex chalao");
+        std::ofstream out(path, std::ios::binary);
+        if (!out) throw std::runtime_error("file nahi khuli");
+        put(out, dim); put(out, ids.size()); put(out, centres.size());
+        out.write((const char*)ids.data(), ids.size() * sizeof(int));
+        for (const auto& p : points)  out.write((const char*)p.data(), dim * sizeof(double));
+        for (const auto& c : centres) out.write((const char*)c.data(), dim * sizeof(double));
+        for (const auto& l : lists) {
+            put(out, l.size());                     // pehle list ki length
+            out.write((const char*)l.data(), l.size() * sizeof(int));
+        }
+    }
+
+    void load(const std::string& path) {
+        std::ifstream in(path, std::ios::binary);
+        if (!in) throw std::runtime_error("file nahi mili");
+        if (get(in) != dim) throw invalid_argument("file ka dimension alag hai");
+        size_t n = get(in), nlist = get(in);
+
+        vector<int> newIds(n);
+        in.read((char*)newIds.data(), n * sizeof(int));
+        vector<vector<double>> newPoints(n, vector<double>(dim)), newCentres(nlist, vector<double>(dim));
+        for (auto& p : newPoints)  in.read((char*)p.data(), dim * sizeof(double));
+        for (auto& c : newCentres) in.read((char*)c.data(), dim * sizeof(double));
+        vector<vector<int>> newLists(nlist);
+        for (auto& l : newLists) {
+            l.resize(get(in));
+            in.read((char*)l.data(), l.size() * sizeof(int));
+        }
+        if (!in) throw std::runtime_error("file adhoori hai");
+
+        ids = newIds; points = newPoints; centres = newCentres; lists = newLists;
+        data.clear();
+        for (size_t i = 0; i < n; i++) data[ids[i]] = points[i];
     }
 };

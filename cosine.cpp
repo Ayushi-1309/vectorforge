@@ -79,4 +79,9 @@ int main()
             total += recall(big.search(q, 5), big.searchIVF(q, 5, nprobe));
         cout << "nprobe " << nprobe << " recall " << total / queries.size() << endl;
     } 
+        s3.save("index.bin");
+    VectorStore loaded(1);
+    loaded.load("index.bin");
+    for (const auto& r : loaded.searchIVF({9}, 1, 1))
+        cout << "loaded: ID " << r.second << " distance " << r.first << endl;
 } 
