@@ -40,7 +40,8 @@ int main() {
         auto t1 = chrono::steady_clock::now();
         cout << "\nN=" << n << " nlist=" << nlist << " build "
              << chrono::duration<double>(t1 - t0).count() << " s" << endl;
-
+        store.printMemory();
+        
         vector<vector<double>> queries;
         for (int i = 0; i < 100; i++) queries.push_back(randomVec());
 

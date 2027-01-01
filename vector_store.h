@@ -7,6 +7,7 @@
 #include "ivf.h"
 #include <fstream>
 #include <string>
+#include <iostream>
 
 using std::vector;
 using std::pair;
@@ -112,4 +113,14 @@ public:
         data.clear();
         for (size_t i = 0; i < n; i++) data[ids[i]] = points[i];
     }
+    void printMemory() const {
+        double mb = 1024.0 * 1024.0;
+        double vectors = data.size() * dim * sizeof(double) / mb;
+        double copy = points.size() * dim * sizeof(double) / mb;
+        double index = (centres.size() * dim * sizeof(double)
+                        + (ids.size() + points.size()) * sizeof(int)) / mb;
+        std::cout << "memory: vectors " << vectors << " MB, copy " << copy
+                  << " MB, index " << index << " MB" << std::endl;
+    }
 };
+    

@@ -3,20 +3,23 @@ Compiled with: g++ -std=c++17 -O3
 Data: synthetic clustered vectors, 128 dimensions, 100 topics
 Queries: 100, Top-K = 10, Metric: Euclidean, K-means rounds: 10
 
-N=1000 nlist=31 build 0.040456 s
-brute 0.157286 ms
-nprobe 1 recall 0.887 time 0.008832 ms speedup 17.8087x
-nprobe 5 recall 0.974 time 0.039004 ms speedup 4.03256x
-nprobe 10 recall 0.99 time 0.05811 ms speedup 2.70669x
+N=1000 nlist=31 build 0.0244047 s
+memory: vectors 0.976562 MB, copy 0.976562 MB, index 0.0379028 MB
+brute 0.119828 ms
+nprobe 1 recall 0.887 time 0.009342 ms speedup 12.8268x
+nprobe 5 recall 0.974 time 0.049054 ms speedup 2.44278x
+nprobe 10 recall 0.99 time 0.057485 ms speedup 2.08451x
 
-N=10000 nlist=100 build 0.579495 s
-brute 1.97942 ms
-nprobe 1 recall 0.973 time 0.063246 ms speedup 31.2972x
-nprobe 5 recall 1 time 0.737958 ms speedup 2.6823x
-nprobe 10 recall 1 time 0.483759 ms speedup 4.09175x
+N=10000 nlist=100 build 0.587016 s
+memory: vectors 9.76562 MB, copy 9.76562 MB, index 0.17395 MB
+brute 1.68837 ms
+nprobe 1 recall 0.973 time 0.039868 ms speedup 42.349x
+nprobe 5 recall 1 time 0.25042 ms speedup 6.74215x
+nprobe 10 recall 1 time 0.330796 ms speedup 5.10396x
 
-N=100000 nlist=316 build 17.8284 s
-brute 31.9951 ms
-nprobe 1 recall 0.512 time 0.468138 ms speedup 68.3454x
-nprobe 5 recall 0.987 time 0.923493 ms speedup 34.6457x
-nprobe 10 recall 1 time 2.56721 ms speedup 12.463x
+N=100000 nlist=316 build 20.4434 s
+memory: vectors 97.6562 MB, copy 97.6562 MB, index 1.07153 MB
+brute 33.7641 ms
+nprobe 1 recall 0.512 time 0.42803 ms speedup 78.8825x
+nprobe 5 recall 0.987 time 0.782282 ms speedup 43.161x
+nprobe 10 recall 1 time 1.54963 ms speedup 21.7885x
